@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xai-service
+  labels:
+    app: xai-service
+    version: v1
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: xai-service
+  template:
+    metadata:
+      labels:
+        app: xai-service
+        version: v1
+    spec:
+      containers:
+      - name: xai-service
+        image: compliance-platform/xai-service:latest
+        ports:
+        - containerPort: 8001
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: database-url
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: redis-url
+        - name: PUBLIC_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: public-key-pem
+        - name: AUDIT_LOG_DIR
+          value: "/var/lib/compliance/audit"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: audit-storage
+          mountPath: /var/lib/compliance/audit
+      volumes:
+      - name: audit-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: xai-service
+spec:
+  selector:
+    app: xai-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8001
+  type: ClusterIP

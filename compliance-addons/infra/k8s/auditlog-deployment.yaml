@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auditlog-service
+  labels:
+    app: auditlog-service
+    version: v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: auditlog-service
+  template:
+    metadata:
+      labels:
+        app: auditlog-service
+        version: v1
+    spec:
+      containers:
+      - name: auditlog-service
+        image: compliance-platform/auditlog-service:latest
+        ports:
+        - containerPort: 8006
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: database-url
+        - name: PUBLIC_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: public-key-pem
+        - name: AUDIT_LOG_DIR
+          value: "/var/lib/compliance/audit"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8006
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8006
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: audit-storage
+          mountPath: /var/lib/compliance/audit
+      volumes:
+      - name: audit-storage
+        persistentVolumeClaim:
+          claimName: audit-storage-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auditlog-service
+spec:
+  selector:
+    app: auditlog-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8006
+  type: ClusterIP

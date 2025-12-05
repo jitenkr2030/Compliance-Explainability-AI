@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dp-accounting-service
+  labels:
+    app: dp-accounting-service
+    version: v1
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dp-accounting-service
+  template:
+    metadata:
+      labels:
+        app: dp-accounting-service
+        version: v1
+    spec:
+      containers:
+      - name: dp-accounting-service
+        image: compliance-platform/dp-accounting-service:latest
+        ports:
+        - containerPort: 8005
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: database-url
+        - name: PUBLIC_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: public-key-pem
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "250m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8005
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8005
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: dp-storage
+          mountPath: /var/lib/compliance/dp
+      volumes:
+      - name: dp-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dp-accounting-service
+spec:
+  selector:
+    app: dp-accounting-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8005
+  type: ClusterIP

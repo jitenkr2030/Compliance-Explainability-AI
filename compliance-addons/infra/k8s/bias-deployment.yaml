@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bias-service
+  labels:
+    app: bias-service
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: bias-service
+  template:
+    metadata:
+      labels:
+        app: bias-service
+        version: v1
+    spec:
+      containers:
+      - name: bias-service
+        image: compliance-platform/bias-service:latest
+        ports:
+        - containerPort: 8002
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: database-url
+        - name: PUBLIC_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: public-key-pem
+        - name: AUDIT_LOG_DIR
+          value: "/var/lib/compliance/audit"
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8002
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8002
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: audit-storage
+          mountPath: /var/lib/compliance/audit
+      volumes:
+      - name: audit-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bias-service
+spec:
+  selector:
+    app: bias-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8002
+  type: ClusterIP

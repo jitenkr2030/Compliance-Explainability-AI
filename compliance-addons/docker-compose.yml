@@ -1,0 +1,293 @@
+# ===========================================
+# COMPLIANCE & EXPLAINABILITY ADD-ONS
+# Docker Compose for Local Testing & Development
+# ===========================================
+
+version: '3.8'
+
+services:
+  # ===========================================
+  # POSTGRESQL DATABASE
+  # ===========================================
+  postgres:
+    image: postgres:15
+    container_name: compliance_postgres
+    environment:
+      POSTGRES_DB: compliance_platform
+      POSTGRES_USER: compliance_admin
+      POSTGRES_PASSWORD: secure_password_123
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - compliance_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U compliance_admin -d compliance_platform"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================
+  # REDIS FOR REAL-TIME PROCESSING
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: compliance_redis
+    command: redis-server --requirepass secure_redis_password
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - compliance_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================
+  # MLflow TRACKING SERVER
+  # ===========================================
+  mlflow:
+    image: python:3.11-slim
+    container_name: compliance_mlflow
+    command: >
+      bash -c "
+        pip install mlflow psycopg2-binary boto3 &&
+        mlflow server 
+        --backend-store-uri postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+        --default-artifact-root /mlflow/artifacts
+        --host 0.0.0.0
+        --port 5000
+      "
+    ports:
+      - "5000:5000"
+    environment:
+      BACKEND_STORE_URI: postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+      ARTIFACT_ROOT: /mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - compliance_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ===========================================
+  # XAI SERVICE (Explainable AI)
+  # ===========================================
+  xai_service:
+    build:
+      context: .
+      dockerfile: services/xai/Dockerfile
+    container_name: compliance_xai
+    environment:
+      - DATABASE_URL=postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+      - REDIS_URL=redis://:secure_redis_password@redis:6379/0
+      - JWT_SECRET_KEY=development-jwt-secret-key-for-testing-only
+    ports:
+      - "8001:8001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # BIAS DETECTION SERVICE
+  # ===========================================
+  bias_service:
+    build:
+      context: .
+      dockerfile: services/bias/Dockerfile
+    container_name: compliance_bias
+    environment:
+      - DATABASE_URL=postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+      - REDIS_URL=redis://:secure_redis_password@redis:6379/0
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # RISK SCANNING SERVICE
+  # ===========================================
+  risk_service:
+    build:
+      context: .
+      dockerfile: services/risk/Dockerfile
+    container_name: compliance_risk
+    environment:
+      - DATABASE_URL=postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+      - REDIS_URL=redis://:secure_redis_password@redis:6379/0
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # AUDIT LOGGING SERVICE
+  # ===========================================
+  audit_service:
+    build:
+      context: .
+      dockerfile: services/auditlog/Dockerfile
+    container_name: compliance_audit
+    environment:
+      - DATABASE_URL=postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+      - AUDIT_LOG_DIR=/app/logs/audit
+    ports:
+      - "8004:8004"
+    volumes:
+      - audit_logs:/app/logs/audit
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # DP ACCOUNTING SERVICE
+  # ===========================================
+  dp_service:
+    build:
+      context: .
+      dockerfile: services/dp_accounting/Dockerfile
+    container_name: compliance_dp
+    environment:
+      - DATABASE_URL=postgresql://compliance_admin:secure_password_123@postgres:5432/compliance_platform
+    ports:
+      - "8005:8005"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # DASHBOARD SERVICE (React Frontend)
+  # ===========================================
+  dashboard_service:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: compliance_dashboard
+    environment:
+      - REACT_APP_API_URL=http://localhost:8000
+      - REACT_APP_WEBSOCKET_URL=ws://localhost:8000/ws
+    ports:
+      - "3000:80"
+    depends_on:
+      - api_gateway
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # API GATEWAY (Nginx Load Balancer)
+  # ===========================================
+  api_gateway:
+    image: nginx:alpine
+    container_name: compliance_gateway
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./infra/nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - xai_service
+      - bias_service
+      - risk_service
+      - audit_service
+      - dp_service
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # PROMETHEUS MONITORING
+  # ===========================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: compliance_prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+  # ===========================================
+  # GRAFANA DASHBOARDS
+  # ===========================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: compliance_grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin_password_123
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning
+      - ./infra/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+    networks:
+      - compliance_network
+    restart: unless-stopped
+
+# ===========================================
+# VOLUMES FOR PERSISTENT DATA
+# ===========================================
+volumes:
+  postgres_data:
+  redis_data:
+  mlflow_data:
+  audit_logs:
+  prometheus_data:
+  grafana_data:
+
+# ===========================================
+# NETWORK CONFIGURATION
+# ===========================================
+networks:
+  compliance_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

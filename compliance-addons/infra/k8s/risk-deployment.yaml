@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: risk-service
+  labels:
+    app: risk-service
+    version: v1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: risk-service
+  template:
+    metadata:
+      labels:
+        app: risk-service
+        version: v1
+    spec:
+      containers:
+      - name: risk-service
+        image: compliance-platform/risk-service:latest
+        ports:
+        - containerPort: 8003
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: database-url
+        - name: PUBLIC_KEY_PEM
+          valueFrom:
+            secretKeyRef:
+              name: compliance-secrets
+              key: public-key-pem
+        - name: AUDIT_LOG_DIR
+          value: "/var/lib/compliance/audit"
+        resources:
+          requests:
+            memory: "1Gi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8003
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8003
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: audit-storage
+          mountPath: /var/lib/compliance/audit
+      volumes:
+      - name: audit-storage
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: risk-service
+spec:
+  selector:
+    app: risk-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8003
+  type: ClusterIP

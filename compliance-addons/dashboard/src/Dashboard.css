@@ -1,0 +1,459 @@
+/* Compliance Dashboard Styles */
+
+.compliance-dashboard {
+  font-family: 'Roboto', sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header Styles */
+.dashboard-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.dashboard-controls {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.dashboard-controls .MuiSelect-select {
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.dashboard-controls .MuiButton-outlined {
+  border-color: rgba(255, 255, 255, 0.5);
+  color: white;
+}
+
+.dashboard-controls .MuiButton-outlined:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+/* Tabs Styles */
+.dashboard-content + div {
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.MuiTabs-root {
+  background: white;
+}
+
+.MuiTab-root {
+  text-transform: none;
+  font-weight: 500;
+  font-size: 14px;
+  min-height: 56px;
+}
+
+.Mui-selected {
+  color: #667eea !important;
+}
+
+.MuiTabs-indicator {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  height: 3px;
+}
+
+/* Dashboard Content */
+.dashboard-content {
+  flex: 1;
+  padding: 30px 40px;
+  overflow-y: auto;
+}
+
+/* Dashboard Grid Layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 25px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Card Styles */
+.MuiCard-root {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07), 0 1px 3px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.MuiCard-root:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1), 0 4px 10px rgba(0, 0, 0, 0.05);
+}
+
+.MuiCard-root h3 {
+  margin: 0 0 20px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.MuiCard-root h3 .MuiSvgIcon-root {
+  color: #667eea;
+}
+
+/* Table Styles */
+.dashboard-grid .MuiTable-root {
+  width: 100%;
+}
+
+.dashboard-grid .MuiTableHead-root {
+  background: #f8f9fa;
+}
+
+.dashboard-grid .MuiTableCell-head {
+  font-weight: 600;
+  color: #495057;
+  border-bottom: 2px solid #e9ecef;
+  padding: 16px 12px;
+}
+
+.dashboard-grid .MuiTableCell-body {
+  padding: 14px 12px;
+  border-bottom: 1px solid #f1f3f4;
+}
+
+.dashboard-grid .MuiTableRow-root:hover {
+  background: #f8f9fa;
+}
+
+/* Badge Styles */
+.MuiBadge-badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* Alert Styles */
+.MuiAlert-root {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.MuiAlert-standardSuccess {
+  background-color: #d1f2eb;
+  border-left: 4px solid #00b894;
+  color: #0f3d3e;
+}
+
+.MuiAlert-standardWarning {
+  background-color: #ffeaa7;
+  border-left: 4px solid #fdcb6e;
+  color: #2d3436;
+}
+
+.MuiAlert-standardError {
+  background-color: #fab1a0;
+  border-left: 4px solid #e17055;
+  color: #2d3436;
+}
+
+.MuiAlert-standardInfo {
+  background-color: #a29bfe;
+  border-left: 4px solid #6c5ce7;
+  color: #2d3436;
+}
+
+/* Progress Bar Styles */
+.MuiLinearProgress-root {
+  height: 8px;
+  border-radius: 4px;
+  background-color: #e9ecef;
+}
+
+.MuiLinearProgress-bar {
+  border-radius: 4px;
+}
+
+/* Metrics Overview */
+.dashboard-grid > div > div > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.dashboard-grid > div > div > div > div {
+  text-align: center;
+  padding: 15px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 8px;
+  min-width: 120px;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+}
+
+.dashboard-grid > div > div > div > div > div:first-child {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.dashboard-grid > div > div > div > div > div:last-child {
+  font-size: 12px;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Chart Container Styles */
+.dashboard-grid .recharts-wrapper {
+  font-family: inherit;
+}
+
+.dashboard-grid .recharts-cartesian-axis-tick-value {
+  font-size: 12px;
+  fill: #6c757d;
+}
+
+.dashboard-grid .recharts-legend-item-text {
+  color: #495057 !important;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Compliance Score Display */
+.dashboard-grid > div:nth-child(2) > div > div:first-child {
+  margin: 20px 0;
+}
+
+.dashboard-grid > div:nth-child(2) > div > div:first-child > div:first-child {
+  font-size: 48px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.dashboard-grid > div:nth-child(2) > div > div:first-child > div:nth-child(2) {
+  font-size: 14px;
+  color: #6c757d;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Footer Styles */
+.dashboard-footer {
+  background: #2c3e50;
+  color: white;
+  padding: 15px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+
+.dashboard-footer > div:first-child {
+  opacity: 0.8;
+}
+
+.dashboard-footer > div:last-child {
+  font-weight: 600;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+  }
+  
+  .dashboard-content {
+    padding: 20px;
+  }
+  
+  .dashboard-header {
+    padding: 15px 20px;
+    flex-direction: column;
+    gap: 15px;
+    text-align: center;
+  }
+  
+  .dashboard-controls {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  
+  .dashboard-content {
+    padding: 15px;
+  }
+  
+  .dashboard-header h1 {
+    font-size: 24px;
+  }
+  
+  .dashboard-controls {
+    flex-direction: column;
+    width: 100%;
+  }
+  
+  .dashboard-controls .MuiButton-root,
+  .dashboard-controls .MuiSelect-root {
+    width: 100%;
+  }
+  
+  .dashboard-footer {
+    padding: 10px 15px;
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+}
+
+/* Animation Classes */
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Custom Scrollbar */
+.dashboard-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.dashboard-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 4px;
+}
+
+.dashboard-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 4px;
+}
+
+.dashboard-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+/* Loading States */
+.loading-shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Status Indicators */
+.status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-indicator.active {
+  background: rgba(76, 175, 80, 0.1);
+  color: #4caf50;
+  border: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+.status-indicator.warning {
+  background: rgba(255, 193, 7, 0.1);
+  color: #ff9800;
+  border: 1px solid rgba(255, 193, 7, 0.2);
+}
+
+.status-indicator.error {
+  background: rgba(244, 67, 54, 0.1);
+  color: #f44336;
+  border: 1px solid rgba(244, 67, 54, 0.2);
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .slide-in,
+  .loading-shimmer {
+    animation: none;
+  }
+  
+  .MuiCard-root:hover {
+    transform: none;
+  }
+}
+
+/* Print Styles */
+@media print {
+  .dashboard-controls,
+  .dashboard-footer {
+    display: none;
+  }
+  
+  .dashboard-content {
+    padding: 0;
+  }
+  
+  .dashboard-grid {
+    gap: 10px;
+  }
+}
